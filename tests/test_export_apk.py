@@ -95,5 +95,47 @@ class ExportSizeTest(unittest.TestCase):
         self.assertEqual(35 * 1024 * 1024, 36700160)
 
 
+
+class ExperimentalProfileTest(unittest.TestCase):
+    """An experimental port's guessed profile lives in <build>/profile/<id>/, so the export has to find it there."""
+    TID = '0100D6E0234F0000'
+
+    def _profile(self, root):
+        (root / self.TID).mkdir(parents=True)
+        (root / self.TID / 'game.tsv').write_text('name\tTest\n', encoding='utf-8')
+
+    def test_found_in_the_build_folder_beside_the_data_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); data = d / 'ports' / 'Game-data'; data.mkdir(parents=True)
+            self._profile(d / 'work' / f'{self.TID}_build' / 'profile')
+            self.assertEqual(export_apk.experimental_profile_root(self.TID, data), d / 'work' / f'{self.TID}_build' / 'profile')
+
+    def test_found_in_the_data_pack_and_named_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); data = d / 'data'; data.mkdir()
+            self._profile(data / 'profile')
+            self.assertEqual(export_apk.experimental_profile_root(self.TID, data), data / 'profile')
+            named = d / 'named'; self._profile(named)
+            self.assertEqual(export_apk.experimental_profile_root(self.TID, data, named), named)
+
+    def test_none_without_a_profile(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(export_apk.experimental_profile_root(self.TID, Path(d)))
+
+    def test_the_environment_is_set_for_the_export_and_put_back(self):
+        import os
+        keep = {k: os.environ.pop(k, None) for k in ('DM_GAMES_DIR', 'DM_GAMES_FIRST')}
+        try:
+            with export_apk.profile_env(Path('/x/profile')):
+                self.assertEqual(os.environ['DM_GAMES_DIR'].split(os.pathsep)[0], '/x/profile')
+                self.assertEqual(os.environ['DM_GAMES_FIRST'], '1')
+            self.assertNotIn('DM_GAMES_DIR', os.environ); self.assertNotIn('DM_GAMES_FIRST', os.environ)
+            with export_apk.profile_env(None):
+                self.assertNotIn('DM_GAMES_DIR', os.environ)
+        finally:
+            for k, v in keep.items():
+                if v is not None: os.environ[k] = v
+
+
 if __name__ == '__main__':
     unittest.main()

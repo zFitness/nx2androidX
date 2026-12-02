@@ -121,6 +121,7 @@ def _parser():
     ex.add_argument('--vercode-offset', type=int, default=0, help='the versionCode offset (the app counts the exports of the same game, so a later one installs over an earlier one)')
     ex.add_argument('--package', default='', help='the exported game\'s package name (the manifest\'s by default; it decides the app\'s identity and its own files folder)')
     ex.add_argument('--version-name', default='', help='the version the player sees (the manifest\'s game version by default; display only — the versionCode keeps the Switch version + offset)')
+    ex.add_argument('--profile-dir', default='', help='the folder that holds <title id>/game.tsv of an experimental port (its build folder\'s profile/); found by itself next to the data folder when left out')
     ex.add_argument('--jobs', type=int, default=os.cpu_count() or 8)
     ex.add_argument('--progress', choices=('json', 'lines'), default='lines')
     return ap
@@ -476,7 +477,8 @@ def cmd_export_apk(a):
         result = export(Path(a.data), Path(a.out), Path(a.key),
                         driver=Path(a.driver) if a.driver else None,
                         vercode_offset=a.vercode_offset, package=a.package or None,
-                        version_name=a.version_name or None, jobs=a.jobs, emit=emit)
+                        version_name=a.version_name or None, jobs=a.jobs, emit=emit,
+                        profile_dir=Path(a.profile_dir) if a.profile_dir else None)
         stage(2, 2, 'Pack the APK')
         if a.progress == 'json': print(json.dumps({'ev': 'result', **result}), flush=True)
         else: emit('APK: ' + result['apk'])
