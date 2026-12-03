@@ -1,0 +1,9 @@
+# Brotato (Blobfish, Godot 3.6.1 with its own NVN renderer, SDK 20.5.17), update 1.1.15.4 (v851968).
+# Brought up from a black screen with sound and a vertically flipped picture: the split gained the
+# .hvp reader and the raw neighbour rule (144 shaders regenerated for v851968: 115 main + 29 boot.hvp
+# ZFX, 0 left out), GetTouchScreenStates fills every entry asked for (hle_touch.c touch_history), and
+# the present flips by the window's captured origin (hle_nvn.c nvnWindowInitialize).
+status	playable
+package	org.nx2a.t01002ef01a316000
+orientation	landscape
+tested	1.1.15.4 Xiaomi 23117RK66C (Android 16)

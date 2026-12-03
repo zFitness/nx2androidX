@@ -18,14 +18,25 @@ static p_tf_bind g_tf[4]; static uint64_t g_tf_off[4]; static int g_tf_on, g_tf_
 static int g_depth_zero = 1, g_lower_left;
 void mtl_set_depth_zero(int on) { g_depth_zero = on; }
 void mtl_set_origin_lower_left(int on) { g_lower_left = on; }
+// The presented window's origin (hle_nvn.c nvnWindowInitialize): -1 until the first present, then the device origin above. A game that switches the device origin
+// after creating its window (Brotato: lower-left at creation, upper-left right after) presents by the window's origin while its draws follow the device's current
+// one; presenting by the device's current origin instead flipped its picture
+static int g_present_ll = -1;
+void mtl_set_present_origin_lower_left(int on) {
+    int v = on != 0, was = __atomic_exchange_n(&g_present_ll, v, __ATOMIC_RELAXED);
+    if (was != v && v != g_lower_left) VKLOG("window origin: the window was initialized under the %s origin and presents by it, the device has %s since", v ? "lower-left" : "upper-left", v ? "upper-left" : "lower-left");
+}
+int vk_present_origin_ll(void) { int v = g_present_ll; return v < 0 ? g_lower_left : v; }
 // NVN's upper-left mode has clip space y up (as Metal and D3D): it is drawn with a flipped viewport over the same top-left rectangle, lower-left mode without
 // one; the scissor is then never flipped and the winding follows nvn_mtl.m's. Drawn the other way, every blit flipped the picture (NEO docked: upside down)
 // and the winding had to be inverted. DM_VK_FLIPY=0 brings the old way back
 #include <dlfcn.h>
 static int g_flipy;
 static int g_x_depth_clear_color;
-// Lower-left mode then stores the window image bottom-up (GL's rows), so the present flips it as nvn_mtl.m does (Celeste's MonoGame keeps NVN's default lower-left origin)
-int vk_window_bottom_up(void) { return g_lower_left && g_flipy; }
+// Lower-left mode then stores the window image bottom-up (GL's rows), so the present flips it as nvn_mtl.m does (Celeste's MonoGame keeps NVN's default lower-left origin).
+// The flip follows the presented window's own origin (vk_present_origin_ll): Brotato's window was initialized under lower-left and presents bottom-up though the device
+// has been upper-left since right after
+int vk_window_bottom_up(void) { return vk_present_origin_ll() && g_flipy; }
 static void state_reset(void) {
     memset(&S, 0, sizeof S);
     S.dnear = 0; S.dfar = 1;

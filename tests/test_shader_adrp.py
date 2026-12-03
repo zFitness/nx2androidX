@@ -82,9 +82,21 @@ class ShaderAdrp(unittest.TestCase):
                     self.assertEqual(out.getvalue(), '')
                     self.assertEqual(self.s.raw_shaders(image, 'synthetic', [ctl]), [])
 
-    def test_adjacency_without_a_code_reference_is_still_rejected(self):
-        image, _, _ = self.raw_image(0x3000)
+    def test_adjacency_without_a_code_reference_takes_the_one_valid_neighbour(self):
+        # Brotato's main: the code builds the control section's address but no code area's; the one
+        # neighbour that passes the stage and length checks is taken (raw_shaders' neighbour rule)
+        image, ctl, code = self.raw_image(0x3000)
         image[0x3010:0x3018] = bytes(8)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(self.s.raw_shaders(image, 'synthetic'), [('synthetic#RAW@0x1100', 'vs', ctl, code)])
+        self.assertEqual(out.getvalue(), '')
+
+    def test_adjacency_with_two_valid_neighbours_stays_rejected(self):
+        # A valid code area on both sides: which one the control section owns is unknown, so nothing is taken
+        image, _, code = self.raw_image(0x3000)
+        image[0x3010:0x3018] = bytes(8)
+        image[0x1000:0x1100] = code   # a second valid code area right before the control section
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(self.s.raw_shaders(image, 'synthetic'), [])

@@ -13,7 +13,7 @@ with — the game is not missing on Android.
 
 These have an official Android release too, and are ported here anyway: Unpacking.
 
-**99 / 205 ported**
+**100 / 206 ported**
 
 This file is generated: `python3 docs/gen_tables.py` reads the profiles and writes it. The facts
 in a row are the profile's own — the name and the version from `game.tsv`, the status, the note
@@ -45,6 +45,7 @@ the author of the commit that introduced them.
 - [ ] Big Brain Academy: Brain vs. Brain · `0100620012D6E000` · 1.2.0
 - [x] Blasphemous 2 · `010040801A4C8000` · playable · update 1.0.8 · 60 fps · ported by @shirai91
 - [ ] Brain Memory Training Academy · `0100F5D01DA3A000` · 1.0.0
+- [x] Brotato · `01002EF01A316000` · playable · 1.1.15.4 Xiaomi 23117RK66C (Android 16)
 - [ ] Burnout Paradise Remastered · `0100DBF01000A000` · 1.0.0
 - [x] Captain Toad: Treasure Tracker · `01009BF0072D4000` · playable · update 1.4.2 · 60 fps · ported by @shirai91
 - [x] Cardfight!! Vanguard Dear Days 2 · `0100B6F01DAF6000` · playable · update 1.7.2 · 30 fps, 60 with the 60 fps box · tested on the AYN Odin 2 with a Turnip driver · ported by @rospec14
@@ -57,7 +58,7 @@ the author of the commit that introduced them.
 - [ ] Cuphead · `0100A5C00D162000` · 1.3.7
 - [x] Dark Souls: Remastered · `01004AB00A260000` · playable · update 1.0.3 · 30 fps · ported by @shirai91
 - [ ] DAVE THE DIVER · `010097F018538000` · v1.0.6.1267
-- [x] Dead Cells · `0100646009FBE000` · playable · 1.25.0 Xiaomi 23117RK66C (Android 16)
+- [x] Dead Cells · `0100646009FBE000` · playable · 1.25.0 Xiaomi 23117RK66C (Android 16) · ported by @zFitness
 - [ ] Diablo II: Resurrected · `0100726014352000` · 1.0.34.0
 - [ ] Diablo III: Eternal Collection · `01001B300B9BE000` · 2.7.7.92380
 - [ ] Digimon Story Cyber Sleuth: Complete Edition · `010014E00DB56000` · 1.0.3
